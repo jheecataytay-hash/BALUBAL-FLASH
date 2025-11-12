@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BALUBAL FLASH - Delivery Service</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4ade80;
+            --warning: #facc15;
+            --danger: #f87171;
+            --rider-primary: #f72585;
+            --rider-secondary: #b5179e;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #4cc9f0, #f72585);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .role-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .role-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .role-btn.customer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .role-btn.rider {
+            background: linear-gradient(135deg, var(--rider-primary), var(--rider-secondary));
+        }
+        
+        .role-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .dashboard {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        
+        .dashboard.active {
+            display: block;
+        }
+        
+        .dashboard h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--accent);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .dashboard.customer h2 {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .dashboard.rider h2 {
+            color: var(--rider-primary);
+            border-bottom-color: var(--rider-primary);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .rider-dashboard .form-control:focus {
+            border-color: var(--rider-primary);
+            box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.2);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn.customer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn.rider {
+            background: linear-gradient(135deg, var(--rider-primary), var(--rider-secondary));
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .orders-grid, .available-orders {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .customer-dashboard .order-card {
+            border-left: 4px solid var(--primary);
+        }
+        
+        .rider-dashboard .order-card {
+            border-left: 4px solid var(--rider-primary);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .order-status {
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: white;
+        }
+        
+        .status-pending {
+            background: var(--warning);
+            color: var(--dark);
+        }
+        
+        .status-assigned {
+            background: var(--accent);
+        }
+        
+        .status-delivered {
+            background: var(--success);
+        }
+        
+        .status-completed {
+            background: var(--success);
+        }
+        
+        .order-info {
+            margin-bottom: 15px;
+        }
+        
+        .order-info p {
+            margin: 5px 0;
+            color: var(--dark);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .order-info i {
+            color: var(--primary);
+            min-width: 20px;
+        }
+        
+        .rider-dashboard .order-info i {
+            color: var(--rider-primary);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+        }
+        
+        .btn-accept {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: white;
+        }
+        
+        .btn-deliver {
+            background: linear-gradient(135deg, #facc15, #eab308);
+            color: var(--dark);
+        }
+        
+        .btn-complete {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+        
+        .rider-registration {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px dashed var(--rider-primary);
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .role-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .orders-grid, .available-orders {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>BALUBAL FLASH</h1>
+            <p>Passenger Delivery - Served by Riders</p>
+            
+            <div class="role-selector">
+                <button class="role-btn customer active" onclick="switchRole('customer')">
+                    <i class="fas fa-user"></i> Customer Dashboard
+                </button>
+                <button class="role-btn rider" onclick="switchRole('rider')">
+                    <i class="fas fa-motorcycle"></i> Rider Dashboard
+                </button>
+            </div>
+        </header>
+        
+        <!-- Customer Dashboard -->
+        <div class="dashboard customer active" id="customerDashboard">
+            <h2><i class="fas fa-shopping-cart"></i> Customer Dashboard</h2>
+            
+            <div class="form-section">
+                <h3><i class="fas fa-plus-circle"></i> New Delivery Request</h3>
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label for="customerName">Customer Name</label>
+                        <input type="text" id="customerName" class="form-control" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pickupAddress">Pickup Address</label>
+                        <input type="text" id="pickupAddress" class="form-control" placeholder="Starting address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="deliveryAddress">Delivery Address</label>
+                        <input type="text" id="deliveryAddress" class="form-control" placeholder="Destination address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemDescription">Item Description</label>
+                        <textarea id="itemDescription" class="form-control" placeholder="What would you like to deliver? (Ex: Food, Documents, Package, etc.)" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactNumber">Contact Number</label>
+                        <input type="tel" id="contactNumber" class="form-control" placeholder="09XXXXXXXXX" required>
+                    </div>
+                    <button type="submit" class="btn customer">
+                        <i class="fas fa-paper-plane"></i> SEND REQUEST!
+                    </button>
+                </form>
+            </div>
+            
+            <div class="orders-section" style="margin-top: 30px;">
+                <h3><i class="fas fa-list"></i> My Delivery Requests</h3>
+                <div id="customerOrders" class="orders-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No Delivery Requests</h3>
+                        <p>Please send a delivery request first</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Rider Dashboard -->
+        <div class="dashboard rider" id="riderDashboard">
+            <h2><i class="fas fa-motorcycle"></i> Rider Dashboard</h2>
+            
+            <div class="rider-registration">
+                <h3><i class="fas fa-user-plus"></i> Rider Registration</h3>
+                <form id="riderRegistrationForm">
+                    <div class="form-group">
+                        <label for="riderName">Rider Name</label>
+                        <input type="text" id="riderName" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="riderContact">Contact Number</label>
+                        <input type="tel" id="riderContact" class="form-control" placeholder="09XXXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="riderVehicle">Vehicle Type</label>
+                        <select id="riderVehicle" class="form-control" required>
+                            <option value="">Select your vehicle type</option>
+                            <option value="Motorcycle">Motorcycle</option>
+                            <option value="Bicycle">Bicycle</option>
+                            <option value="Car">Car</option>
+                            <option value="Tricycle">Tricycle</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn rider">
+                        <i class="fas fa-id-card"></i> REGISTER AS RIDER
+                    </button>
+                </form>
+            </div>
+            
+            <div id="riderFeatures" style="display: none;">
+                <div class="available-section">
+                    <h3><i class="fas fa-bell"></i> Available Delivery Requests</h3>
+                    <div id="availableOrders" class="available-orders">
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>No Available Requests</h3>
+                            <p>Check back later!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="assigned-section" style="margin-top: 30px;">
+                    <h3><i class="fas fa-tasks"></i> My Assigned Deliveries</h3>
+                    <div id="assignedOrders" class="orders-grid">
+                        <div class="empty-state">
+                            <i class="fas fa-user-check"></i>
+                            <h3>No Assigned Deliveries</h3>
+                            <p>Select an available request to start!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="completed-section" style="margin-top: 30px;">
+                    <h3><i class="fas fa-clipboard-check"></i> Completed Deliveries</h3>
+                    <div id="completedOrders" class="orders-grid">
+                        <div class="empty-state">
+                            <i class="fas fa-check-double"></i>
+                            <h3>No Completed Deliveries</h3>
+                            <p>Keep delivering!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>BALUBAL FLASH &copy; 2025 - Send delivery requests, served by registered riders!</p>
+        </footer>
+    </div>
+
+    <script>
+        let orders = [];
+        let riders = [];
+        let orderCounter = 1;
+        let riderCounter = 1;
+        let currentRole = 'customer';
+        let currentRider = null;
+        
+        // Role switching
+        function switchRole(role) {
+            currentRole = role;
+            
+            // Update button states
+            document.querySelector('.role-btn.customer').classList.toggle('active', role === 'customer');
+            document.querySelector('.role-btn.rider').classList.toggle('active', role === 'rider');
+            
+            // Show/hide dashboards
+            document.getElementById('customerDashboard').classList.toggle('active', role === 'customer');
+            document.getElementById('riderDashboard').classList.toggle('active', role === 'rider');
+            
+            // Re-render based on current role
+            renderAllViews();
+        }
+        
+        // Customer form submission
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const order = {
+                id: orderCounter++,
+                customerName: document.getElementById('customerName').value,
+                pickupAddress: document.getElementById('pickupAddress').value,
+                deliveryAddress: document.getElementById('deliveryAddress').value,
+                itemDescription: document.getElementById('itemDescription').value,
+                contactNumber: document.getElementById('contactNumber').value,
+                status: 'pending',
+                assignedRider: null,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            orders.push(order);
+            renderAllViews();
+            this.reset();
+            
+            // Switch to customer dashboard if currently on rider
+            if (currentRole !== 'customer') {
+                switchRole('customer');
+            }
+        });
+        
+        // Rider registration
+        document.getElementById('riderRegistrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const rider = {
+                id: riderCounter++,
+                name: document.getElementById('riderName').value,
+                contact: document.getElementById('riderContact').value,
+                vehicle: document.getElementById('riderVehicle').value,
+                isRegistered: true
+            };
+            
+            riders.push(rider);
+            currentRider = rider;
+            
+            // Show rider features after registration
+            document.getElementById('riderFeatures').style.display = 'block';
+            document.querySelector('.rider-registration').style.display = 'none';
+            
+            renderAllViews();
+            this.reset();
+            
+            alert(`Welcome, ${rider.name}! You are now registered as a rider.`);
+        });
+        
+        // Assign rider to order
+        function assignRider(orderId) {
+            if (!currentRider) {
+                alert('Please register as a rider first!');
+                return;
+            }
+            
+            const order = orders.find(o => o.id === orderId);
+            if (order && order.status === 'pending') {
+                order.status = 'assigned';
+                order.assignedRider = currentRider;
+                renderAllViews();
+                alert(`You have successfully assigned Delivery #${orderId} to yourself!`);
+            }
+        }
+        
+        // Mark order as delivered
+        function markDelivered(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order && order.status === 'assigned') {
+                order.status = 'delivered';
+                renderAllViews();
+                alert(`Delivery #${orderId} has been marked as delivered!`);
+            }
+        }
+        
+        // Mark order as completed (customer confirmation)
+        function markCompleted(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order && order.status === 'delivered') {
+                order.status = 'completed';
+                renderAllViews();
+                alert(`Delivery #${orderId} has been completed successfully!`);
+            }
+        }
+        
+        // Render customer orders
+        function renderCustomerOrders() {
+            const container = document.getElementById('customerOrders');
+            
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No Delivery Requests</h3>
+                        <p>Please send a delivery request first</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = orders.map(order => {
+                let statusClass = 'status-pending';
+                let statusText = 'Pending';
+                
+                if (order.status === 'assigned') {
+                    statusClass = 'status-assigned';
+                    statusText = 'Assigned';
+                } else if (order.status === 'delivered') {
+                    statusClass = 'status-delivered';
+                    statusText = 'Delivered';
+                } else if (order.status === 'completed') {
+                    statusClass = 'status-completed';
+                    statusText = 'Completed';
+                }
+                
+                const riderInfo = order.assignedRider ? `
+                    <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding: 10px; border-radius: 10px; margin: 10px 0;">
+                        <p><i class="fas fa-user"></i> <strong>Rider:</strong> ${order.assignedRider.name}</p>
+                        <p><i class="fas fa-motorcycle"></i> <strong>Vehicle:</strong> ${order.assignedRider.vehicle}</p>
+                    </div>
+                ` : '';
+                
+                const actionButtons = order.status === 'delivered' ? `
+                    <div class="action-buttons">
+                        <button class="btn btn-small btn-complete" onclick="markCompleted(${order.id})">
+                            <i class="fas fa-check"></i> Confirm Completion
+                        </button>
+                    </div>
+                ` : '';
+                
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <h4>Delivery #${order.id}</h4>
+                            <span class="order-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="order-info">
+                            <p><i class="fas fa-user"></i> ${order.customerName}</p>
+                            <p><i class="fas fa-map-marker-alt"></i> From: ${order.pickupAddress}</p>
+                            <p><i class="fas fa-map-marker-alt"></i> To: ${order.deliveryAddress}</p>
+                            <p><i class="fas fa-box"></i> ${order.itemDescription}</p>
+                            <p><i class="fas fa-phone"></i> ${order.contactNumber}</p>
+                            <p><i class="fas fa-clock"></i> ${order.timestamp}</p>
+                        </div>
+                        ${riderInfo}
+                        ${actionButtons}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Render available orders for riders
+        function renderAvailableOrders() {
+            const container = document.getElementById('availableOrders');
+            const availableOrders = orders.filter(order => order.status === 'pending');
+            
+            if (availableOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>No Available Requests</h3>
+                        <p>Check back later!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = availableOrders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <h4>Delivery #${order.id}</h4>
+                        <span class="order-status status-pending">Pending</span>
+                    </div>
+                    <div class="order-info">
+                        <p><i class="fas fa-user"></i> ${order.customerName}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> From: ${order.pickupAddress}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> To: ${order.deliveryAddress}</p>
+                        <p><i class="fas fa-box"></i> ${order.itemDescription}</p>
+                        <p><i class="fas fa-phone"></i> ${order.contactNumber}</p>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-small btn-accept" onclick="assignRider(${order.id})">
+                            <i class="fas fa-user-check"></i> Take Order
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render assigned orders for riders
+        function renderAssignedOrders() {
+            const container = document.getElementById('assignedOrders');
+            
+            if (!currentRider) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-check"></i>
+                        <h3>No Assigned Deliveries</h3>
+                        <p>Please register as a rider first!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const assignedOrders = orders.filter(order => 
+                order.status === 'assigned' && 
+                order.assignedRider && 
+                order.assignedRider.id === currentRider.id
+            );
+            
+            if (assignedOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-check"></i>
+                        <h3>No Assigned Deliveries</h3>
+                        <p>Select an available request to start!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = assignedOrders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <h4>Delivery #${order.id}</h4>
+                        <span class="order-status status-assigned">Assigned</span>
+                    </div>
+                    <div class="order-info">
+                        <p><i class="fas fa-user"></i> ${order.customerName}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> From: ${order.pickupAddress}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> To: ${order.deliveryAddress}</p>
+                        <p><i class="fas fa-box"></i> ${order.itemDescription}</p>
+                        <p><i class="fas fa-phone"></i> ${order.contactNumber}</p>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-small btn-deliver" onclick="markDelivered(${order.id})">
+                            <i class="fas fa-truck"></i> Mark as Delivered
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render completed orders for riders
+        function renderCompletedOrders() {
+            const container = document.getElementById('completedOrders');
+            
+            if (!currentRider) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check-double"></i>
+                        <h3>No Completed Deliveries</h3>
+                        <p>Please register as a rider first!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const completedOrders = orders.filter(order => 
+                order.status === 'completed' && 
+                order.assignedRider && 
+                order.assignedRider.id === currentRider.id
+            );
+            
+            if (completedOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check-double"></i>
+                        <h3>No Completed Deliveries</h3>
+                        <p>Keep delivering!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = completedOrders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <h4>Delivery #${order.id}</h4>
+                        <span class="order-status status-completed">Completed</span>
+                    </div>
+                    <div class="order-info">
+                        <p><i class="fas fa-user"></i> ${order.customerName}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> From: ${order.pickupAddress}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> To: ${order.deliveryAddress}</p>
+                        <p><i class="fas fa-box"></i> ${order.itemDescription}</p>
+                        <p><i class="fas fa-phone"></i> ${order.contactNumber}</p>
+                        <p><i class="fas fa-clock"></i> ${order.timestamp}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render all views
+        function renderAllViews() {
+            renderCustomerOrders();
+            renderAvailableOrders();
+            renderAssignedOrders();
+            renderCompletedOrders();
+        }
+        
+        // Initialize
+        renderAllViews();
+    </script>
+</body>
+</html>
+
